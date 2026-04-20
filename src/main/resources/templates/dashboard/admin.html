@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="layout">
+  <div th:replace="~{fragments/layout :: sidebar-admin}"></div>
+
+  <main class="main-content">
+
+    <div class="welcome-banner" style="background: linear-gradient(135deg,#1d3557 0%,#457b9d 100%);">
+      <div>
+        <h2 th:text="'Admin Panel – ' + ${user.fullName}">Admin Panel</h2>
+        <p>Full system control &amp; oversight 🛡️</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div>
+          <div class="stat-value">–</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow">🧸</div>
+        <div>
+          <div class="stat-value">–</div>
+          <div class="stat-label">Products</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">📦</div>
+        <div>
+          <div class="stat-value">–</div>
+          <div class="stat-label">Orders Today</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">💰</div>
+        <div>
+          <div class="stat-value">–</div>
+          <div class="stat-label">Revenue Today</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Quick Links -->
+    <div class="page-header" style="margin-bottom:1rem;">
+      <h1>Admin Controls</h1>
+      <p>Manage every aspect of the ToyStore platform</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+      <a th:href="@{/admin/users}" class="card" style="text-align:center;text-decoration:none;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">👥</div>
+        <div style="font-weight:600;">Manage Users</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem;">View, edit, disable accounts</div>
+      </a>
+      <a th:href="@{/products}" class="card" style="text-align:center;text-decoration:none;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🧸</div>
+        <div style="font-weight:600;">Products</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem;">Add / edit catalogue</div>
+      </a>
+      <a th:href="@{/orders}" class="card" style="text-align:center;text-decoration:none;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">📦</div>
+        <div style="font-weight:600;">All Orders</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem;">Track &amp; update status</div>
+      </a>
+      <a th:href="@{/reports}" class="card" style="text-align:center;text-decoration:none;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">📊</div>
+        <div style="font-weight:600;">Reports</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem;">Sales &amp; analytics</div>
+      </a>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

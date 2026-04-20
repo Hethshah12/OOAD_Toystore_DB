@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Search Results')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+
+<section class="hero-search" style="padding:1.8rem 2rem;">
+  <form th:action="@{/search}" method="get" class="search-bar" id="search-bar">
+    <input type="text" name="query" th:value="${query}"
+           placeholder="Search for toys, games, dolls..." autocomplete="off" required />
+    <button type="submit">🔍 Search</button>
+  </form>
+</section>
+
+
+<div class="search-page">
+
+  <!-- Toolbar: result count + sort buttons -->
+  <div class="search-toolbar">
+    <div class="result-info">
+      Showing <strong th:text="${#lists.size(results)}">0</strong> results for
+      "<strong th:text="${query}">query</strong>"
+    </div>
+    <div class="sort-group">
+      <label>Sort:</label>
+      <a th:href="@{/search(query=${query})}"
+         class="sort-btn" th:classappend="${sort == null} ? 'active' : ''">Relevance</a>
+      <a th:href="@{/search(query=${query}, sort='popularity')}"
+         class="sort-btn" th:classappend="${sort == 'popularity'} ? 'active' : ''">⭐ Popularity</a>
+      <a th:href="@{/search(query=${query}, sort='price_asc')}"
+         class="sort-btn" th:classappend="${sort == 'price_asc'} ? 'active' : ''">₹ Low → High</a>
+      <a th:href="@{/search(query=${query}, sort='price_desc')}"
+         class="sort-btn" th:classappend="${sort == 'price_desc'} ? 'active' : ''">₹ High → Low</a>
+    </div>
+  </div>
+
+  
+  <div th:if="${#lists.isEmpty(results)}" class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No toys found</h3>
+    <p>Try a different search term or browse our <a th:href="@{/dashboard}">full catalogue</a>.</p>
+  </div>
+
+  <div th:unless="${#lists.isEmpty(results)}" class="toys-grid">
+    <a th:each="toy : ${results}"
+       th:href="@{/product/{id}(id=${toy.id})}"
+       class="toy-card" th:id="'search-toy-' + ${toy.id}">
+      <div class="toy-img-wrap">
+        <img th:src="${toy.imageUrl}" alt="Toy" class="toy-img"
+             onerror="this.src='https://placehold.co/400x300/f7f8fa/ccc?text=🧸'" />
+        <span th:if="${toy.stock > 10}" class="toy-stock in-stock">In Stock</span>
+        <span th:if="${toy.stock > 0 and toy.stock <= 10}" class="toy-stock low-stock">Only
+          <span th:text="${toy.stock}">3</span> left</span>
+        <span th:if="${toy.stock == 0}" class="toy-stock out-of-stock">Out of Stock</span>
+      </div>
+      <div class="toy-body">
+        <div class="toy-name" th:text="${toy.name}">Toy Name</div>
+        <div class="toy-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num" th:text="${toy.rating} + '/5'">4.5/5</span>
+        </div>
+        <div class="toy-footer">
+          <span class="toy-price" th:text="'₹' + ${#numbers.formatDecimal(toy.price,1,2)}">₹999</span>
+          <span class="toy-cart-btn" title="View Details">→</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+
+</body>
+</html>

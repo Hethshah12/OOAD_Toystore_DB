@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="layout">
+  <div th:replace="~{fragments/layout :: sidebar-home}"></div>
+
+  <main class="main-content">
+
+    <!-- Breadcrumb -->
+    <nav style="font-size:.82rem; color:var(--text-muted); margin-bottom:1.5rem; display:flex; align-items:center; gap:.5rem;">
+      <a th:href="@{/dashboard}" style="color:var(--text-muted); text-decoration:none;">Home</a>
+      <span>></span>
+      <a th:href="@{/cart/view}" style="color:var(--text-muted); text-decoration:none;">Cart</a>
+      <span>></span>
+      <span style="color:var(--text-primary); font-weight:600;">Checkout</span>
+    </nav>
+
+    <!-- Server-side error message -->
+    <div th:if="${paymentError}" style="background:#fee2e2; color:#b91c1c; padding:.75rem 1.25rem; border-radius:var(--radius-sm); margin-bottom:1rem; font-size:.9rem; font-weight:500;">
+      <span th:text="${paymentError}">Error</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 340px; gap:1.75rem; align-items:start;">
+
+      <!-- ── LEFT: Payment form ───────────────────────────────────────────── -->
+      <div style="background:var(--surface); border-radius:var(--radius-lg); padding:2rem; box-shadow:var(--shadow-sm);">
+
+        <h2 style="font-size:1.3rem; font-weight:700; margin:0 0 1.5rem;">Payment Details</h2>
+
+        <form th:action="@{/checkout/pay}" method="post" id="payment-form" onsubmit="return validatePayment()">
+
+          <!-- Payment method tabs -->
+          <div style="margin-bottom:1.5rem;">
+            <p style="font-size:.85rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; margin:0 0 .75rem;">Select Payment Method</p>
+            <div style="display:flex; gap:.6rem; flex-wrap:wrap;" id="method-tabs">
+              <label class="method-tab active" data-method="CREDIT_CARD">
+                <input type="radio" name="paymentMethod" value="CREDIT_CARD" checked hidden />
+                Credit Card
+              </label>
+              <label class="method-tab" data-method="DEBIT_CARD">
+                <input type="radio" name="paymentMethod" value="DEBIT_CARD" hidden />
+                Debit Card
+              </label>
+              <label class="method-tab" data-method="UPI">
+                <input type="radio" name="paymentMethod" value="UPI" hidden />
+                UPI
+              </label>
+              <label class="method-tab" data-method="NET_BANKING">
+                <input type="radio" name="paymentMethod" value="NET_BANKING" hidden />
+                Net Banking
+              </label>
+              <label class="method-tab" data-method="PAYPAL">
+                <input type="radio" name="paymentMethod" value="PAYPAL" hidden />
+                PayPal
+              </label>
+              <label class="method-tab" data-method="COD">
+                <input type="radio" name="paymentMethod" value="COD" hidden />
+                Cash on Delivery
+              </label>
+            </div>
+          </div>
+
+          <!-- ── CREDIT CARD fields ─────────────────────────────────── -->
+          <div id="panel-CREDIT_CARD" class="payment-panel">
+            <div class="form-group">
+              <label class="form-label">Cardholder Name <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="cardName"
+                     placeholder="Name on card" data-panel="CREDIT_CARD" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Card Number <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="cardNumber"
+                     placeholder="1234  5678  9012  3456" data-panel="CREDIT_CARD"
+                     maxlength="22" oninput="fmtCard(this)" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Expiry Date <span class="req">*</span></label>
+                <input type="text" class="form-input pay-field" name="cardExpiry"
+                       placeholder="MM / YY" data-panel="CREDIT_CARD"
+                       maxlength="7" oninput="fmtExpiry(this)" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">CVV <span class="req">*</span></label>
+                <input type="password" class="form-input pay-field" name="cardCvv"
+                       placeholder="***" data-panel="CREDIT_CARD" maxlength="4" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ── DEBIT CARD fields ──────────────────────────────────── -->
+          <div id="panel-DEBIT_CARD" class="payment-panel" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Cardholder Name <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="debitName"
+                     placeholder="Name on card" data-panel="DEBIT_CARD" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Card Number <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="debitNumber"
+                     placeholder="1234  5678  9012  3456" data-panel="DEBIT_CARD"
+                     maxlength="22" oninput="fmtCard(this)" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Expiry Date <span class="req">*</span></label>
+                <input type="text" class="form-input pay-field" name="debitExpiry"
+                       placeholder="MM / YY" data-panel="DEBIT_CARD"
+                       maxlength="7" oninput="fmtExpiry(this)" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">CVV <span class="req">*</span></label>
+                <input type="password" class="form-input pay-field" name="debitCvv"
+                       placeholder="***" data-panel="DEBIT_CARD" maxlength="4" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ── UPI ───────────────────────────────────────────────── -->
+          <div id="panel-UPI" class="payment-panel" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">UPI ID <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="upiId"
+                     placeholder="yourname@upi" data-panel="UPI" />
+            </div>
+            <p style="font-size:.8rem; color:var(--text-muted); margin:.25rem 0 0;">
+              You'll receive a payment request on your UPI app.
+            </p>
+          </div>
+
+          <!-- ── NET BANKING ────────────────────────────────────────── -->
+          <div id="panel-NET_BANKING" class="payment-panel" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Select Bank <span class="req">*</span></label>
+              <select class="form-input pay-field" name="bankName" data-panel="NET_BANKING">
+                <option value="">-- Choose your bank --</option>
+                <option value="SBI">State Bank of India</option>
+                <option value="HDFC">HDFC Bank</option>
+                <option value="ICICI">ICICI Bank</option>
+                <option value="AXIS">Axis Bank</option>
+                <option value="KOTAK">Kotak Mahindra Bank</option>
+                <option value="PNB">Punjab National Bank</option>
+                <option value="BOB">Bank of Baroda</option>
+                <option value="YES">Yes Bank</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Customer ID / Username <span class="req">*</span></label>
+              <input type="text" class="form-input pay-field" name="bankUser"
+                     placeholder="Enter your net banking username" data-panel="NET_BANKING" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password <span class="req">*</span></label>
+              <input type="password" class="form-input pay-field" name="bankPass"
+                     placeholder="Net banking password" data-panel="NET_BANKING" />
+            </div>
+          </div>
+
+          <!-- ── PAYPAL ─────────────────────────────────────────────── -->
+          <div id="panel-PAYPAL" class="payment-panel" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">PayPal Email <span class="req">*</span></label>
+              <input type="email" class="form-input pay-field" name="paypalEmail"
+                     placeholder="you@example.com" data-panel="PAYPAL" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">PayPal Password <span class="req">*</span></label>
+              <input type="password" class="form-input pay-field" name="paypalPass"
+                     placeholder="PayPal password" data-panel="PAYPAL" />
+            </div>
+            <p style="font-size:.8rem; color:var(--text-muted); margin:.25rem 0 0;">
+              You'll be redirected to PayPal to complete the payment.
+            </p>
+          </div>
+
+          <!-- ── COD ────────────────────────────────────────────────── -->
+          <div id="panel-COD" class="payment-panel" style="display:none;">
+            <div style="background:#fef3c7; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:1rem; font-size:.88rem; color:#92400e;">
+              <strong>Cash on Delivery</strong> — Pay when your order arrives at your doorstep.
+              No additional details required.
+            </div>
+          </div>
+
+          <!-- Validation error message area -->
+          <div id="validation-error"
+               style="display:none; background:#fee2e2; color:#b91c1c; padding:.6rem 1rem; border-radius:var(--radius-sm); font-size:.85rem; font-weight:500; margin-top:1rem;">
+          </div>
+
+          <!-- Pay button -->
+          <button type="submit" id="pay-btn" class="btn btn-primary"
+                  style="width:100%; padding:.85rem; font-size:1.05rem; font-weight:700; margin-top:1.5rem; letter-spacing:.3px;">
+            Pay ₹<span id="pay-total"
+                       th:text="${#numbers.formatDecimal(finalTotal, 1, 2)}">0.00</span>
+          </button>
+
+          <p style="text-align:center; font-size:.78rem; color:var(--text-muted); margin-top:.75rem;">
+            All transactions are secure and encrypted.
+          </p>
+        </form>
+      </div>
+
+      <!-- ── RIGHT: Order summary ─────────────────────────────────────────── -->
+      <div style="background:var(--surface); border-radius:var(--radius-lg); padding:1.5rem; box-shadow:var(--shadow-sm); position:sticky; top:1.5rem;">
+        <h3 style="font-size:1rem; font-weight:700; margin:0 0 1rem;">Order Summary</h3>
+
+        <!-- Item list -->
+        <div style="margin-bottom:1rem; max-height:260px; overflow-y:auto;">
+          <div th:each="item : ${cart.items}"
+               style="display:flex; justify-content:space-between; align-items:center;
+                      padding:.55rem 0; border-bottom:1px solid var(--border-light); font-size:.88rem;">
+            <div style="flex:1; padding-right:.5rem;">
+              <div style="font-weight:600; color:var(--text-primary);" th:text="${item.toy.name}">Toy</div>
+              <div style="font-size:.76rem; color:var(--text-muted);">
+                Qty: <span th:text="${item.quantity}">1</span>
+                x ₹<span th:text="${#numbers.formatDecimal(item.toy.price,1,2)}">0</span>
+              </div>
+            </div>
+            <span style="font-weight:700; color:var(--primary); white-space:nowrap;"
+                  th:text="'₹' + ${#numbers.formatDecimal(item.subtotal,1,2)}">₹0</span>
+          </div>
+        </div>
+
+        <!-- Totals -->
+        <div style="font-size:.9rem; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:.4rem;">
+          <span>Subtotal</span>
+          <span th:text="'₹' + ${#numbers.formatDecimal(cart.totalAmount,1,2)}">₹0</span>
+        </div>
+        <div th:if="${discountApplied}"
+             style="font-size:.9rem; color:#16a34a; font-weight:600; display:flex; justify-content:space-between; margin-bottom:.4rem;">
+          <span>Discount (30%)</span>
+          <span th:text="'- ₹' + ${#numbers.formatDecimal(savings,1,2)}">₹0</span>
+        </div>
+        <div style="font-size:.9rem; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:.8rem;">
+          <span>Delivery</span>
+          <span style="color:var(--success);">FREE</span>
+        </div>
+        <div style="border-top:2px solid var(--border-light); padding-top:.75rem; display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; color:var(--text-primary);">
+          <span>Total</span>
+          <span th:text="'₹' + ${#numbers.formatDecimal(finalTotal,1,2)}">₹0</span>
+        </div>
+      </div>
+
+    </div><!-- end grid -->
+  </main>
+</div>
+
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+
+<style>
+  .req { color: var(--danger); }
+  /* Payment method tab pills */
+  .method-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 1rem;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-full);
+    font-size: .85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .18s;
+    user-select: none;
+    color: var(--text-muted);
+    background: var(--surface);
+  }
+  .method-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .method-tab:hover:not(.active) {
+    border-color: var(--primary-light);
+    color: var(--primary);
+  }
+  /* Form fields */
+  .form-group  { margin-bottom: 1rem; }
+  .form-label  { display:block; font-size:.82rem; font-weight:600; color:var(--text-muted); margin-bottom:.35rem; }
+  .form-input  {
+    width: 100%; padding: .55rem .8rem;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    font-size: .93rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .2s;
+    background: var(--bg);
+    color: var(--text-primary);
+  }
+  .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-bg); }
+  .form-input.input-error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(230,57,70,.1); }
+  select.form-input { cursor: pointer; }
+</style>
+
+<script>
+  // ── Switch visible payment panel ──────────────────────────────────────
+  document.querySelectorAll('.method-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.payment-panel').forEach(p => p.style.display = 'none');
+      tab.classList.add('active');
+      tab.querySelector('input[type=radio]').checked = true;
+      document.getElementById('panel-' + tab.dataset.method).style.display = 'block';
+
+      // Update button text for COD
+      var btn = document.getElementById('pay-btn');
+      var totalText = document.getElementById('pay-total').textContent;
+      if (tab.dataset.method === 'COD') {
+        btn.innerHTML = 'Place Order (Pay on Delivery) ₹' + totalText;
+      } else {
+        btn.innerHTML = 'Pay ₹' + totalText;
+      }
+
+      // Clear previous validation errors
+      clearErrors();
+    });
+  });
+
+  // ── Auto-format helpers ───────────────────────────────────────────────
+  function fmtCard(el) {
+    var v = el.value.replace(/\D/g,'').substring(0,16);
+    el.value = v.replace(/(.{4})/g,'$1  ').trim();
+  }
+  function fmtExpiry(el) {
+    var v = el.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 3) v = v.substring(0,2) + ' / ' + v.substring(2);
+    el.value = v;
+  }
+
+  // ── Clear validation errors ───────────────────────────────────────────
+  function clearErrors() {
+    document.getElementById('validation-error').style.display = 'none';
+    document.querySelectorAll('.input-error').forEach(function(el) { el.classList.remove('input-error'); });
+  }
+
+  // ── Client-side validation ────────────────────────────────────────────
+  function validatePayment() {
+    clearErrors();
+
+    var method = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+    // COD needs no extra fields
+    if (method === 'COD') return true;
+
+    // Get all visible pay-fields for the active panel
+    var panel = document.getElementById('panel-' + method);
+    var fields = panel.querySelectorAll('.pay-field');
+    var firstEmpty = null;
+    var hasEmpty = false;
+
+    fields.forEach(function(field) {
+      var val = field.value.trim();
+      if (!val) {
+        field.classList.add('input-error');
+        hasEmpty = true;
+        if (!firstEmpty) firstEmpty = field;
+      }
+    });
+
+    if (hasEmpty) {
+      var errDiv = document.getElementById('validation-error');
+      errDiv.textContent = 'Please fill in all required payment details before proceeding.';
+      errDiv.style.display = 'block';
+      firstEmpty.focus();
+      return false;
+    }
+
+    // Card number validation (must have 16 digits)
+    if (method === 'CREDIT_CARD' || method === 'DEBIT_CARD') {
+      var cardInput = panel.querySelector('input[name$="Number"]');
+      var digits = cardInput.value.replace(/\D/g, '');
+      if (digits.length < 13 || digits.length > 16) {
+        cardInput.classList.add('input-error');
+        var errDiv = document.getElementById('validation-error');
+        errDiv.textContent = 'Please enter a valid card number (13-16 digits).';
+        errDiv.style.display = 'block';
+        cardInput.focus();
+        return false;
+      }
+
+      // CVV validation (3-4 digits)
+      var cvvInput = panel.querySelector('input[name$="Cvv"]');
+      var cvvDigits = cvvInput.value.replace(/\D/g, '');
+      if (cvvDigits.length < 3) {
+        cvvInput.classList.add('input-error');
+        var errDiv = document.getElementById('validation-error');
+        errDiv.textContent = 'Please enter a valid CVV (3-4 digits).';
+        errDiv.style.display = 'block';
+        cvvInput.focus();
+        return false;
+      }
+    }
+
+    // UPI ID validation (must contain @)
+    if (method === 'UPI') {
+      var upiInput = panel.querySelector('input[name="upiId"]');
+      if (!upiInput.value.includes('@')) {
+        upiInput.classList.add('input-error');
+        var errDiv = document.getElementById('validation-error');
+        errDiv.textContent = 'Please enter a valid UPI ID (e.g., yourname@upi).';
+        errDiv.style.display = 'block';
+        upiInput.focus();
+        return false;
+      }
+    }
+
+    return true;
+  }
+</script>
+</body>
+</html>

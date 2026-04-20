@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${title} + ' | ToyStore'">ToyStore</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧸</text></svg>"/>
+</head>
+
+<!-- Navbar fragment -->
+<nav th:fragment="navbar" class="navbar">
+  <a class="brand" th:href="@{/dashboard}">Toy<span>Store</span> 🧸</a>
+  <ul class="navbar-nav">
+    <li><a th:href="@{/dashboard}">Home</a></li>
+    <li sec:authorize="hasRole('CUSTOMER')"><a th:href="@{/cart/view}">🛒 Cart</a></li>
+    <li sec:authorize="hasRole('CUSTOMER')"><a th:href="@{/orders}">My Orders</a></li>
+    <li sec:authorize="hasAnyRole('ADMIN','MANAGER')"><a th:href="@{/products}">Products</a></li>
+    <li sec:authorize="hasAnyRole('ADMIN','MANAGER')"><a th:href="@{/orders}">Orders</a></li>
+    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/users}">Users</a></li>
+  </ul>
+  <div class="navbar-user">
+    <div class="avatar" sec:authentication="name" th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</div>
+    <div>
+      <div style="font-size:.82rem;font-weight:600;" sec:authentication="name">user</div>
+      <div style="font-size:.72rem;color:var(--text-muted);">
+        <span sec:authorize="hasRole('ADMIN')" class="badge badge-admin">Admin</span>
+        <span sec:authorize="hasRole('MANAGER')" class="badge badge-manager">Manager</span>
+        <span sec:authorize="hasRole('CUSTOMER')" class="badge badge-customer">Customer</span>
+      </div>
+    </div>
+    <a th:href="@{/auth/logout}" class="btn btn-outline btn-sm" style="margin-left:.35rem;">Logout</a>
+  </div>
+</nav>
+
+<!-- Sidebar for Admin -->
+<aside th:fragment="sidebar-admin" class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <a th:href="@{/dashboard}"    class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Catalog</div>
+    <a th:href="@{/products}"     class="sidebar-link"><span class="icon">🧸</span> Products</a>
+    <a th:href="@{/categories}"   class="sidebar-link"><span class="icon">🏷️</span> Categories</a>
+    <a th:href="@{/inventory}"    class="sidebar-link"><span class="icon">📋</span> Inventory</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Sales</div>
+    <a th:href="@{/orders}"       class="sidebar-link"><span class="icon">📦</span> Orders</a>
+    <a th:href="@{/reports}"      class="sidebar-link"><span class="icon">📊</span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a th:href="@{/admin/users}"  class="sidebar-link"><span class="icon">👥</span> Users</a>
+    <a th:href="@{/auth/logout}"  class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </div>
+</aside>
+
+<!-- Sidebar for Manager -->
+<aside th:fragment="sidebar-manager" class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <a th:href="@{/dashboard}"  class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Catalog</div>
+    <a th:href="@{/products}"   class="sidebar-link"><span class="icon">🧸</span> Products</a>
+    <a th:href="@{/inventory}"  class="sidebar-link"><span class="icon">📋</span> Inventory</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Sales</div>
+    <a th:href="@{/orders}"     class="sidebar-link"><span class="icon">📦</span> Orders</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a th:href="@{/auth/logout}" class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </div>
+</aside>
+
+<!-- Sidebar for Customer (Home) -->
+<aside th:fragment="sidebar-home" class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu</div>
+    <a th:href="@{/}" class="sidebar-link active"><span class="icon">🏠</span> Home</a>
+    <a th:href="@{/cart/view}" class="sidebar-link">
+      <span class="icon">🛒</span> My Cart
+    </a>
+    <a th:href="@{/orders}"    class="sidebar-link"><span class="icon">📦</span> My Orders</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a th:href="@{/profile}"   class="sidebar-link"><span class="icon">👤</span> Profile</a>
+    <a th:href="@{/auth/logout}" class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </div>
+</aside>
+</html>

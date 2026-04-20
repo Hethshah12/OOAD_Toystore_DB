@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Placed')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="layout">
+  <div th:replace="~{fragments/layout :: sidebar-home}"></div>
+
+  <main class="main-content">
+
+    <!-- Success banner -->
+    <div style="text-align:center; padding:2.5rem 1rem 1.5rem;">
+      <div style="font-size:4.5rem; line-height:1; margin-bottom:.75rem;">🎉</div>
+      <h1 style="font-size:1.8rem; font-weight:800; color:var(--text-primary); margin:0 0 .4rem;">
+        Order Placed Successfully!
+      </h1>
+      <p style="color:var(--text-muted); font-size:.95rem; margin:0 0 .3rem;">
+        Thank you for shopping at <strong>ToyStore</strong>. Your order is confirmed.
+      </p>
+      <p style="color:var(--text-muted); font-size:.88rem;">
+        Order ID: <strong style="color:var(--primary);" th:text="'#TS-' + ${order.id}">
+          #TS-0
+        </strong>
+        &nbsp;·&nbsp;
+        Placed on
+        <span th:text="${#temporals.format(order.placedAt, 'dd MMM yyyy, hh:mm a')}">
+          01 Jan 2026
+        </span>
+      </p>
+    </div>
+
+    <!-- Order card -->
+    <div style="max-width:680px; margin:0 auto 2rem; background:var(--surface);
+                border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); overflow:hidden;">
+
+      <!-- Status bar -->
+      <div style="background:var(--primary); color:#fff; padding:.7rem 1.5rem;
+                  display:flex; justify-content:space-between; align-items:center; font-size:.88rem;">
+        <span style="font-weight:700;">
+          Status:
+          <span th:text="${order.status}">PLACED</span>
+        </span>
+        <span>
+          Payment:
+          <span th:text="${order.paymentMethod.replace('_',' ')}">CREDIT CARD</span>
+        </span>
+      </div>
+
+      <!-- Items table -->
+      <table style="width:100%; border-collapse:collapse;">
+        <thead style="background:var(--bg-secondary);">
+          <tr>
+            <th style="padding:.75rem 1.25rem; text-align:left; font-size:.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Item</th>
+            <th style="padding:.75rem; text-align:center; font-size:.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Unit Price</th>
+            <th style="padding:.75rem; text-align:center; font-size:.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Qty</th>
+            <th style="padding:.75rem; text-align:right; font-size:.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:600; padding-right:1.25rem;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${order.items}" style="border-top:1px solid var(--border-light);">
+            <td style="padding:.75rem 1.25rem;">
+              <div style="font-weight:600; font-size:.92rem;" th:text="${item.toyName}">Toy</div>
+              <div style="font-size:.75rem; color:var(--text-muted);">ID #<span th:text="${item.toyId}">1</span></div>
+            </td>
+            <td style="padding:.75rem; text-align:center; font-size:.9rem; color:var(--text-muted);"
+                th:text="'₹' + ${#numbers.formatDecimal(item.unitPrice,1,2)}">₹0</td>
+            <td style="padding:.75rem; text-align:center; font-weight:600;" th:text="${item.quantity}">1</td>
+            <td style="padding:.75rem 1.25rem .75rem 0; text-align:right; font-weight:700; color:var(--primary);"
+                th:text="'₹' + ${#numbers.formatDecimal(item.subtotal,1,2)}">₹0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Totals footer -->
+      <div style="padding:1rem 1.25rem; background:var(--bg-secondary); border-top:1px solid var(--border-light);">
+        <div style="display:flex; justify-content:space-between; font-size:.9rem; color:var(--text-muted); margin-bottom:.3rem;">
+          <span>Subtotal</span>
+          <span th:text="'₹' + ${#numbers.formatDecimal(order.subtotal,1,2)}">₹0</span>
+        </div>
+        <div th:if="${order.discountAmount > 0}"
+             style="display:flex; justify-content:space-between; font-size:.9rem; color:#16a34a; font-weight:600; margin-bottom:.3rem;">
+          <span>Discount
+            <span th:if="${order.couponCode != null}"
+                  style="font-size:.75rem; background:#dcfce7; padding:.1rem .4rem; border-radius:4px;"
+                  th:text="'(' + ${order.couponCode} + ')'"></span>
+          </span>
+          <span th:text="'− ₹' + ${#numbers.formatDecimal(order.discountAmount,1,2)}">₹0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:.9rem; color:var(--text-muted); margin-bottom:.5rem;">
+          <span>Delivery</span><span style="color:var(--success);">FREE</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; color:var(--text-primary); border-top:1px solid var(--border-light); padding-top:.6rem;">
+          <span>Total Paid</span>
+          <span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount,1,2)}">₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display:flex; justify-content:center; gap:1rem; padding-bottom:3rem;">
+      <a th:href="@{/dashboard}" class="btn btn-primary" style="padding:.7rem 2rem; font-size:.95rem;">
+        🏠 Back to Home
+      </a>
+      <a th:href="@{/orders}" class="btn btn-outline" style="padding:.7rem 2rem; font-size:.95rem;">
+        📦 My Orders
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+</body>
+</html>

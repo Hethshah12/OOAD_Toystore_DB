@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Product Detail')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ── Product Page ───────────────────────────────────────── -->
+<div class="product-page">
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" id="breadcrumb">
+    <a th:href="@{/dashboard}">Home</a>
+    <span class="separator">/</span>
+    <span th:text="${toy.name}">Product Name</span>
+  </nav>
+
+  <!-- ── Two-Column Layout ────────────────────────────────── -->
+  <div class="product-layout">
+
+    <!-- Left: Product Image -->
+    <div class="product-image-section">
+      <img th:src="${toy.imageUrl}" th:alt="${toy.name}" class="product-main-img"
+           onerror="this.src='https://placehold.co/600x600/f7f8fa/ccc?text=🧸'" id="product-image" />
+    </div>
+
+    <!-- Right: Product Info -->
+    <div class="product-info" id="product-info">
+
+      <h1 class="product-title" th:text="${toy.name}">Toy Name</h1>
+
+      <!-- Rating -->
+      <div class="product-rating-row">
+        <div class="product-stars">
+          <span>★★★★★</span>
+        </div>
+        <span class="product-rating-text" th:text="${toy.rating} + ' out of 5'">4.5 out of 5</span>
+      </div>
+
+      <!-- Price -->
+      <div class="product-price-box" id="price-box">
+        <div class="price" th:text="'₹' + ${#numbers.formatDecimal(toy.price,1,2)}">₹999.00</div>
+        <div class="price-note">Inclusive of all taxes. Free delivery on orders above ₹499.</div>
+      </div>
+
+      <!-- Stock -->
+      <div class="product-stock-info">
+        <th:block th:if="${toy.stock > 10}">
+          <span class="dot green"></span>
+          <span style="color:var(--success);">In Stock</span>
+          <span style="color:var(--text-muted); font-weight:400;">
+            — <span th:text="${toy.stock}">25</span> units available
+          </span>
+        </th:block>
+        <th:block th:if="${toy.stock > 0 and toy.stock <= 10}">
+          <span class="dot yellow"></span>
+          <span style="color:var(--warning);">Low Stock</span>
+          <span style="color:var(--text-muted); font-weight:400;">
+            — Only <span th:text="${toy.stock}">3</span> left. Order soon!
+          </span>
+        </th:block>
+        <th:block th:if="${toy.stock == 0}">
+          <span class="dot red"></span>
+          <span style="color:var(--danger);">Out of Stock</span>
+        </th:block>
+      </div>
+
+      <!-- Action Buttons — single form wiring both buttons -->
+      <form th:action="@{/cart/add}" method="post" id="add-to-cart-form">
+        <input type="hidden" name="toyId" th:value="${toy.id}" />
+
+        <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1rem;">
+          <label style="font-size:.85rem; color:var(--text-muted); font-weight:500;">Qty:</label>
+          <input type="number"
+                 name="quantity"
+                 value="1"
+                 min="1"
+                 th:max="${toy.stock}"
+                 th:disabled="${toy.stock == 0}"
+                 style="width:72px; padding:.35rem .5rem; border:1px solid var(--border-light); border-radius:var(--radius-sm); text-align:center; font-size:.95rem;" />
+        </div>
+
+        <div class="product-actions" id="product-actions">
+          <button type="submit"
+                  class="btn btn-primary btn-lg"
+                  th:disabled="${toy.stock == 0}"
+                  th:text="${toy.stock == 0} ? 'Out of Stock' : '🛒 Add to Cart'">
+            🛒 Add to Cart
+          </button>
+          <button type="submit"
+                  class="btn btn-success btn-lg"
+                  th:disabled="${toy.stock == 0}"
+                  th:text="${toy.stock == 0} ? 'Unavailable' : '⚡ Buy Now'"
+                  formaction="/cart/add">
+            ⚡ Buy Now
+          </button>
+        </div>
+      </form>
+
+      <!-- Description -->
+      <div class="product-desc-section" id="product-description">
+        <h3>📝 Product Description</h3>
+        <p th:if="${toy.description != null and !toy.description.isEmpty()}" th:text="${toy.description}">
+          A wonderful toy for kids of all ages.
+        </p>
+        <p th:if="${toy.description == null or toy.description.isEmpty()}" style="font-style:italic; color:var(--text-light);">
+          No description available for this product yet.
+        </p>
+      </div>
+
+      <!-- Product Details Table -->
+      <div class="product-desc-section">
+        <h3>📋 Product Details</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:.88rem;">
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:.6rem 0; color:var(--text-muted); width:35%;">Product ID</td>
+            <td style="padding:.6rem 0; font-weight:500;" th:text="'#' + ${toy.id}">#1</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:.6rem 0; color:var(--text-muted);">Price</td>
+            <td style="padding:.6rem 0; font-weight:600; color:var(--primary);" th:text="'₹' + ${#numbers.formatDecimal(toy.price,1,2)}">₹999</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:.6rem 0; color:var(--text-muted);">Rating</td>
+            <td style="padding:.6rem 0; font-weight:500;">⭐ <span th:text="${toy.rating}">4.5</span>/5</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:.6rem 0; color:var(--text-muted);">Stock</td>
+            <td style="padding:.6rem 0; font-weight:500;" th:text="${toy.stock} + ' units'">25 units</td>
+          </tr>
+          <tr>
+            <td style="padding:.6rem 0; color:var(--text-muted);">Listed On</td>
+            <td style="padding:.6rem 0; font-weight:500;" th:text="${#temporals.format(toy.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Customer Reviews Section ══════════════════════════ -->
+  <div class="reviews-section" id="reviews-section">
+    <h3>💬 Customer Reviews</h3>
+    <!-- Placeholder reviews (no review table yet) -->
+    <div class="review-item">
+      <div class="review-header">
+        <div class="review-avatar">A</div>
+        <span class="review-name">Anonymous User</span>
+        <span class="review-stars">★★★★★</span>
+      </div>
+      <p class="review-text">
+        Great quality toy! My kids love it. The colours are vibrant and it feels very durable. Highly recommended for parents looking for safe toys.
+      </p>
+    </div>
+    <div class="review-item">
+      <div class="review-header">
+        <div class="review-avatar">R</div>
+        <span class="review-name">Rahul S.</span>
+        <span class="review-stars">★★★★☆</span>
+      </div>
+      <p class="review-text">
+        Good product overall. Packaging was excellent and delivery was on time. Slightly overpriced but the quality makes up for it.
+      </p>
+    </div>
+    <div class="review-item">
+      <div class="review-header">
+        <div class="review-avatar">P</div>
+        <span class="review-name">Priya M.</span>
+        <span class="review-stars">★★★★★</span>
+      </div>
+      <p class="review-text">
+        Perfect birthday gift! My daughter was thrilled. Will definitely order from ToyStore again.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ Related Toys ══════════════════════════════════════ -->
+  <div th:unless="${#lists.isEmpty(relatedToys)}" class="related-section">
+    <div class="section-header">
+      <h3>You May Also Like</h3>
+    </div>
+    <div class="deals-row">
+      <a th:each="rel : ${relatedToys}"
+         th:href="@{/product/{id}(id=${rel.id})}"
+         class="deal-card fade-in-up" th:id="'related-' + ${rel.id}">
+        <div class="deal-img-wrap">
+          <img th:src="${rel.imageUrl}" alt="Related Toy" class="deal-img"
+               onerror="this.src='https://placehold.co/400x300/f7f8fa/ccc?text=🧸'" />
+        </div>
+        <div class="deal-body">
+          <div class="deal-name" th:text="${rel.name}">Toy Name</div>
+          <div class="deal-meta">
+            <span class="deal-price" th:text="'₹' + ${#numbers.formatDecimal(rel.price,1,2)}">₹999</span>
+            <span class="deal-rating">⭐ <span th:text="${rel.rating}">4.5</span></span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+
+</body>
+</html>

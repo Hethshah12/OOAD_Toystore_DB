@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Cart')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- Page wrapper with sidebar -->
+<div class="layout">
+  <div th:replace="~{fragments/layout :: sidebar-home}"></div>
+
+  <main class="main-content">
+
+    <div class="page-header" style="margin-bottom:1.5rem;">
+      <h2 style="font-size:1.6rem; font-weight:700;">🛒 My Cart</h2>
+      <a th:href="@{/dashboard}" class="btn btn-outline btn-sm">← Continue Shopping</a>
+    </div>
+
+    <!-- Empty cart state -->
+    <div th:if="${#lists.isEmpty(cart.items)}"
+         style="text-align:center; padding:4rem 2rem; color:var(--text-muted);">
+      <div style="font-size:4rem; margin-bottom:1rem;">🛒</div>
+      <h3 style="font-weight:600; color:var(--text-light);">Your cart is empty</h3>
+      <p style="margin:.5rem 0 1.5rem;">Looks like you haven't added anything yet.</p>
+      <a th:href="@{/dashboard}" class="btn btn-primary">Browse Toys</a>
+    </div>
+
+    <!-- Cart table -->
+    <div th:unless="${#lists.isEmpty(cart.items)}">
+      <div style="background:var(--surface); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); margin-bottom:1.5rem;">
+        <table style="width:100%; border-collapse:collapse;">
+          <thead style="background:var(--bg-secondary);">
+            <tr>
+              <th style="padding:1rem 1.25rem; text-align:left; font-size:.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Product</th>
+              <th style="padding:1rem; text-align:center; font-size:.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Price</th>
+              <th style="padding:1rem; text-align:center; font-size:.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Quantity</th>
+              <th style="padding:1rem; text-align:center; font-size:.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Subtotal</th>
+              <th style="padding:1rem; text-align:center; font-size:.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item : ${cart.items}"
+                style="border-top:1px solid var(--border-light);">
+
+              <!-- Product info -->
+              <td style="padding:1rem 1.25rem;">
+                <div style="display:flex; align-items:center; gap:1rem;">
+                  <img th:src="${item.toy.imageUrl}"
+                       th:alt="${item.toy.name}"
+                       style="width:60px; height:60px; object-fit:cover; border-radius:var(--radius-md); background:#f7f8fa;"
+                       onerror="this.src='https://placehold.co/60x60/f7f8fa/ccc?text=🧸'" />
+                  <div>
+                    <a th:href="@{/product/{id}(id=${item.toy.id})}"
+                       style="font-weight:600; color:var(--text-primary); text-decoration:none;"
+                       th:text="${item.toy.name}">Toy Name</a>
+                    <div style="font-size:.78rem; color:var(--text-muted); margin-top:.2rem;">
+                      ⭐ <span th:text="${item.toy.rating}">4.5</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Unit price -->
+              <td style="padding:1rem; text-align:center; color:var(--text-primary); font-weight:500;"
+                  th:text="'₹' + ${#numbers.formatDecimal(item.toy.price, 1, 2)}">₹999</td>
+
+              <!-- Quantity update form -->
+              <td style="padding:1rem; text-align:center;">
+                <form th:action="@{/cart/update}" method="post" style="display:inline-flex; align-items:center; gap:.4rem;">
+                  <input type="hidden" name="toyId" th:value="${item.toy.id}" />
+                  <input type="number"
+                         name="quantity"
+                         th:value="${item.quantity}"
+                         min="1"
+                         th:max="${item.toy.stock}"
+                         style="width:64px; padding:.3rem .5rem; border:1px solid var(--border-light); border-radius:var(--radius-sm); text-align:center; font-size:.9rem;"
+                         onchange="this.form.submit()" />
+                </form>
+              </td>
+
+              <!-- Subtotal -->
+              <td style="padding:1rem; text-align:center; font-weight:700; color:var(--primary);"
+                  th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹999</td>
+
+              <!-- Remove button -->
+              <td style="padding:1rem; text-align:center;">
+                <form th:action="@{/cart/remove}" method="post" style="display:inline;">
+                  <input type="hidden" name="toyId" th:value="${item.toy.id}" />
+                  <button type="submit"
+                          style="background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--danger);"
+                          title="Remove item">🗑️</button>
+                </form>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Order summary -->
+      <div style="display:flex; justify-content:flex-end;">
+        <div style="background:var(--surface); border-radius:var(--radius-lg); padding:1.5rem 2rem; box-shadow:var(--shadow-sm); min-width:320px;">
+          <h3 style="margin:0 0 1rem; font-size:1.05rem; font-weight:700;">Order Summary</h3>
+
+          <!-- Subtotal row -->
+          <div style="display:flex; justify-content:space-between; margin-bottom:.6rem; font-size:.93rem; color:var(--text-muted);">
+            <span>Subtotal</span>
+            <span th:text="'₹' + ${#numbers.formatDecimal(cart.totalAmount, 1, 2)}">₹0.00</span>
+          </div>
+
+          <!-- Savings row — only shown when discount is active -->
+          <div th:if="${discountApplied}"
+               style="display:flex; justify-content:space-between; margin-bottom:.6rem; font-size:.93rem; color:#16a34a; font-weight:600;">
+            <span>Discount (30% off)</span>
+            <span th:text="'− ₹' + ${#numbers.formatDecimal(savings, 1, 2)}">− ₹0.00</span>
+          </div>
+
+          <!-- Delivery row -->
+          <div style="display:flex; justify-content:space-between; margin-bottom:.6rem; font-size:.93rem; color:var(--text-muted);">
+            <span>Delivery</span>
+            <span style="color:var(--success);">FREE</span>
+          </div>
+
+          <div style="border-top:1px solid var(--border-light); margin:.8rem 0;"></div>
+
+          <!-- Total row -->
+          <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700; color:var(--text-primary);">
+            <span>Total</span>
+            <span th:text="'₹' + ${#numbers.formatDecimal(finalTotal, 1, 2)}">₹0.00</span>
+          </div>
+
+          <!-- ── Coupon section ─────────────────────────── -->
+          <div style="margin-top:1.2rem; border-top:1px solid var(--border-light); padding-top:1rem;">
+
+            <!-- Feedback message -->
+            <div th:if="${discountMsg != null}"
+                 th:text="${discountMsg}"
+                 th:style="${discountApplied}
+                     ? 'font-size:.82rem; font-weight:600; color:#16a34a; margin-bottom:.7rem;'
+                     : 'font-size:.82rem; font-weight:600; color:var(--danger); margin-bottom:.7rem;'">
+            </div>
+
+            <!-- Applied badge + remove link -->
+            <div th:if="${discountApplied}"
+                 style="display:flex; align-items:center; justify-content:space-between;
+                        background:#f0fdf4; border:1px solid #bbf7d0;
+                        border-radius:var(--radius-sm); padding:.5rem .75rem; margin-bottom:.75rem;">
+              <span style="font-size:.82rem; font-weight:700; color:#15803d; letter-spacing:.5px;">
+                🏷️ MARCHMADNESS
+              </span>
+              <form th:action="@{/cart/remove-discount}" method="post" style="margin:0;">
+                <button type="submit"
+                        style="background:none; border:none; cursor:pointer; font-size:.78rem;
+                               color:#dc2626; font-weight:600; padding:0;">
+                  Remove ✕
+                </button>
+              </form>
+            </div>
+
+            <!-- Input form — hidden once code is applied -->
+            <form th:unless="${discountApplied}"
+                  th:action="@{/cart/discount}" method="post"
+                  style="display:flex; gap:.5rem;">
+              <input type="text"
+                     name="couponCode"
+                     placeholder="Apply discount code"
+                     style="flex:1; padding:.45rem .75rem; border:1px solid var(--border-light);
+                            border-radius:var(--radius-sm); font-size:.88rem;
+                            outline:none; transition:border-color .2s;"
+                     onfocus="this.style.borderColor='var(--primary)'"
+                     onblur="this.style.borderColor='var(--border-light)'" />
+              <button type="submit"
+                      class="btn btn-outline btn-sm"
+                      style="white-space:nowrap; font-weight:600;">
+                Apply
+              </button>
+            </form>
+          </div>
+          <!-- ─────────────────────────────────────────── -->
+
+          <a th:href="@{/checkout}" class="btn btn-primary"
+             style="display:block; width:100%; margin-top:1rem; font-size:1rem; padding:.75rem; text-align:center; text-decoration:none;">
+            Proceed to Checkout →
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+
+</body>
+</html>

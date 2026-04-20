@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ToyStore Home')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ── Hero + Search ─────────────────────────────────────── -->
+<section class="hero-search">
+  <h1>Find the Perfect Toy 🧸</h1>
+  <p>Thousands of toys for every age — all in one place</p>
+  <form th:action="@{/search}" method="get" class="search-bar" id="search-bar">
+    <input type="text" name="query" placeholder="Search for toys, games, dolls..."
+           autocomplete="off" required />
+    <button type="submit">🔍 Search</button>
+  </form>
+</section>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div th:replace="~{fragments/layout :: sidebar-home}"></div>
+
+  <main class="main-content">
+
+    <!-- ── Deals of the Day ──────────────────────────────── -->
+    <div class="section-header">
+      <h2>🔥 Today's Deals</h2>
+      <span class="section-badge" style="background:var(--primary);">HOT</span>
+    </div>
+    <div class="deals-row">
+      <a th:each="deal : ${deals}"
+         th:href="@{/product/{id}(id=${deal.id})}"
+         class="deal-card fade-in-up" th:id="'deal-' + ${deal.id}">
+        <span class="deal-badge">🔥 DEAL</span>
+        <div class="deal-img-wrap">
+          <img th:src="${deal.imageUrl}" alt="Deal" class="deal-img"
+               onerror="this.src='https://placehold.co/400x300/f7f8fa/ccc?text=🧸'" />
+        </div>
+        <div class="deal-body">
+          <div class="deal-name" th:text="${deal.name}">Toy Name</div>
+          <div class="deal-meta">
+            <span class="deal-price" th:text="'₹' + ${#numbers.formatDecimal(deal.price,1,2)}">₹999</span>
+            <span class="deal-rating">⭐ <span th:text="${deal.rating}">4.5</span></span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- ── Toy Catalogue ─────────────────────────────────── -->
+    <div class="section-header" style="margin-top:1rem;">
+      <h2>🧸 All Toys</h2>
+      <span class="section-badge" style="background:var(--text);"
+            th:text="${#lists.size(toys)} + ' items'">12 items</span>
+    </div>
+    <div class="toys-grid" id="toys-grid">
+      <div th:each="toy : ${toys}" class="toy-card" th:id="'toy-' + ${toy.id}">
+        <a th:href="@{/product/{id}(id=${toy.id})}" class="toy-card-link">
+          <div class="toy-img-wrap">
+            <img th:src="${toy.imageUrl}" alt="Toy" class="toy-img"
+                 onerror="this.src='https://placehold.co/400x300/f7f8fa/ccc?text=🧸'" />
+            <span th:if="${toy.stock > 10}" class="toy-stock in-stock">In Stock</span>
+            <span th:if="${toy.stock > 0 and toy.stock <= 10}" class="toy-stock low-stock">Only
+              <span th:text="${toy.stock}">3</span> left</span>
+            <span th:if="${toy.stock == 0}" class="toy-stock out-of-stock">Out of Stock</span>
+          </div>
+          <div class="toy-body">
+            <div class="toy-name" th:text="${toy.name}">Toy Name</div>
+            <div class="toy-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num" th:text="${toy.rating} + '/5'">4.5/5</span>
+            </div>
+            <div class="toy-footer">
+              <span class="toy-price" th:text="'₹' + ${#numbers.formatDecimal(toy.price,1,2)}">₹999</span>
+            </div>
+          </div>
+        </a>
+        <!-- Add to Cart form sits outside the <a> so it doesn't navigate -->
+        <form th:action="@{/cart/add}" method="post" class="toy-add-form">
+          <input type="hidden" name="toyId" th:value="${toy.id}" />
+          <input type="hidden" name="quantity" value="1" />
+          <button type="submit"
+                  class="toy-cart-btn"
+                  th:disabled="${toy.stock == 0}"
+                  th:title="${toy.stock == 0} ? 'Out of Stock' : 'Add to Cart'"
+                  th:text="${toy.stock == 0} ? '✕' : '🛒'">🛒</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+
+</body>
+</html>

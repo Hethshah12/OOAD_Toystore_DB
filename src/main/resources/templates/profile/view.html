@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="layout">
+  <div th:replace="~{fragments/layout :: sidebar-home}"></div>
+
+  <main class="main-content">
+
+    <!-- Breadcrumb -->
+    <nav style="font-size:.82rem; color:var(--text-muted); margin-bottom:1.5rem; display:flex; align-items:center; gap:.5rem;">
+      <a th:href="@{/dashboard}" style="color:var(--text-muted); text-decoration:none;">Home</a>
+      <span>></span>
+      <span style="color:var(--text-primary); font-weight:600;">Profile</span>
+    </nav>
+
+    <h1 style="font-size:1.5rem; font-weight:800; margin-bottom:1.5rem;">My Profile</h1>
+
+    <!-- Stats row -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:1rem; margin-bottom:2rem;">
+      <div style="background:var(--surface); border-radius:var(--radius-sm); padding:1.25rem; box-shadow:var(--shadow-xs); text-align:center;">
+        <div style="font-size:2rem; margin-bottom:.25rem;">🛒</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--primary);" th:text="${cartItemCount}">0</div>
+        <div style="font-size:.8rem; color:var(--text-muted);">Items in Cart</div>
+      </div>
+      <div style="background:var(--surface); border-radius:var(--radius-sm); padding:1.25rem; box-shadow:var(--shadow-xs); text-align:center;">
+        <div style="font-size:2rem; margin-bottom:.25rem;">📦</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--info);" th:text="${totalOrders}">0</div>
+        <div style="font-size:.8rem; color:var(--text-muted);">Total Orders</div>
+      </div>
+      <div style="background:var(--surface); border-radius:var(--radius-sm); padding:1.25rem; box-shadow:var(--shadow-xs); text-align:center;">
+        <div style="font-size:2rem; margin-bottom:.25rem;">✅</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--success);" th:text="${deliveredOrders}">0</div>
+        <div style="font-size:.8rem; color:var(--text-muted);">Delivered</div>
+      </div>
+      <div style="background:var(--surface); border-radius:var(--radius-sm); padding:1.25rem; box-shadow:var(--shadow-xs); text-align:center;">
+        <div style="font-size:2rem; margin-bottom:.25rem;">💰</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--warning);"
+             th:text="'₹' + ${#numbers.formatDecimal(totalSpent, 1, 2)}">₹0</div>
+        <div style="font-size:.8rem; color:var(--text-muted);">Total Spent</div>
+      </div>
+    </div>
+
+    <!-- Account Details Card -->
+    <div style="background:var(--surface); border-radius:var(--radius-sm); box-shadow:var(--shadow-xs); overflow:hidden; max-width:580px;">
+
+      <div style="background:var(--primary); color:#fff; padding:1rem 1.5rem; font-weight:700; font-size:1.05rem;">
+        Account Details
+      </div>
+
+      <table style="width:100%; border-collapse:collapse; font-size:.92rem;">
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:.85rem 1.5rem; color:var(--text-muted); width:40%;">Full Name</td>
+          <td style="padding:.85rem 1.5rem; font-weight:600;" th:text="${user.fullName}">Name</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:.85rem 1.5rem; color:var(--text-muted);">Email</td>
+          <td style="padding:.85rem 1.5rem; font-weight:600;" th:text="${user.email}">email</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:.85rem 1.5rem; color:var(--text-muted);">Role</td>
+          <td style="padding:.85rem 1.5rem;">
+            <span style="background:var(--primary-bg); color:var(--primary); padding:.2rem .6rem; border-radius:var(--radius-full); font-size:.8rem; font-weight:600;"
+                  th:text="${user.role}">CUSTOMER</span>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:.85rem 1.5rem; color:var(--text-muted);">Email Verified</td>
+          <td style="padding:.85rem 1.5rem;">
+            <span th:if="${user.emailVerified}" style="color:var(--success); font-weight:600;">Verified</span>
+            <span th:unless="${user.emailVerified}" style="color:var(--danger); font-weight:600;">Not Verified</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:.85rem 1.5rem; color:var(--text-muted);">Member Since</td>
+          <td style="padding:.85rem 1.5rem; font-weight:500;"
+              th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Quick links -->
+    <div style="display:flex; gap:1rem; margin-top:1.5rem; padding-bottom:2rem;">
+      <a th:href="@{/orders}" class="btn btn-primary" style="padding:.6rem 1.5rem; font-size:.9rem;">📦 My Orders</a>
+      <a th:href="@{/cart/view}" class="btn btn-outline" style="padding:.6rem 1.5rem; font-size:.9rem;">🛒 My Cart</a>
+      <a th:href="@{/dashboard}" class="btn btn-outline" style="padding:.6rem 1.5rem; font-size:.9rem;">🏠 Home</a>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <strong>ToyStore</strong> &copy; 2026 — India's favourite toy destination.
+  Built with ❤️ using Spring Boot &amp; Thymeleaf.
+</footer>
+</body>
+</html>
